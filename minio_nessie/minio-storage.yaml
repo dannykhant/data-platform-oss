@@ -1,0 +1,164 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data-platform
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage
+  namespace: data-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: storage
+  template:
+    metadata:
+      labels:
+        app: storage
+    spec:
+      containers:
+        - name: storage
+          image: minio/minio
+          ports:
+            - containerPort: 9000
+            - containerPort: 9001
+          env:
+            - name: MINIO_ROOT_USER
+              value: "admin"
+            - name: MINIO_ROOT_PASSWORD
+              value: "password"
+            - name: MINIO_DOMAIN
+              value: "storage"
+            - name: MINIO_REGION_NAME
+              value: "us-east-1"
+            - name: MINIO_REGION
+              value: "us-east-1"
+          args:
+            - "server"
+            - "/data"
+            - "--console-address"
+            - ":9001"
+          volumeMounts:
+            - name: storage-data
+              mountPath: /data
+      volumes:
+        - name: storage-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage
+  namespace: data-platform
+spec:
+  selector:
+    app: storage
+  ports:
+    - name: "minio-api"
+      protocol: TCP
+      port: 9000
+      targetPort: 9000
+    - name: "minio-console"
+      protocol: TCP
+      port: 9001
+      targetPort: 9001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mc
+  namespace: data-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mc
+  template:
+    metadata:
+      labels:
+        app: mc
+    spec:
+      containers:
+        - name: mc
+          image: minio/mc
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              value: "admin"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "password"
+            - name: AWS_REGION
+              value: "us-east-1"
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+          command:
+            - "/bin/sh"
+            - "-c"
+            - |
+              until /usr/bin/mc alias set minio http://storage:9000 admin password; do 
+                echo 'Waiting for MinIO storage service...'
+                sleep 2
+              done;
+              
+              /usr/bin/mc rm -r --force minio/warehouse;
+              /usr/bin/mc mb minio/warehouse;
+              /usr/bin/mc anonymous set public minio/warehouse;
+              
+              echo "Bucket initialization complete. Keeping container alive..."
+              tail -f /dev/null
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: data-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: catalog
+          image: ghcr.io/projectnessie/nessie:0.99.0
+          ports:
+            - containerPort: 19120
+          env:
+            - name: nessie.catalog.default-warehouse
+              value: warehouse
+            - name: nessie.catalog.secrets.access-key.name
+              value: admin
+            - name: nessie.catalog.secrets.access-key.secret
+              value: password
+            - name: nessie.catalog.service.s3.default-options.path-style-access
+              value: "true"
+            - name: nessie.catalog.service.s3.default-options.access-key
+              value: urn:nessie-secret:quarkus:nessie.catalog.secrets.access-key
+            - name: nessie.catalog.service.s3.default-options.endpoint
+              value: http://storage.data-platform.svc.cluster.local:9000/
+            - name: nessie.catalog.service.s3.default-options.region
+              value: us-east-1
+            - name: nessie.catalog.warehouses.warehouse.location
+              value: s3://warehouse/
+            - name: nessie.server.authentication.enabled
+              value: "false"
+            - name: nessie.version.store.type
+              value: IN_MEMORY
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: data-platform
+spec:
+  selector:
+    app: catalog
+  ports:
+    - protocol: TCP
+      port: 19120
+      targetPort: 19120
