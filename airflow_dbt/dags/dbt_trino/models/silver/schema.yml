@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: slv_trips
+    description: "Silver layer for taxi trips data, sourced from the bronze layer. This model performs data cleaning, enrichment, and applies business logic to prepare the data for analysis and reporting."
+    columns:
+      - name: trip_id
+        data_type: varchar
+        description: "Unique identifier for each trip."
+        tests:
+          - not_null
+          - unique
+
+      - name: vendor_id
+        data_type: integer
+        description: "Unique identifier for each vendor."
+        tests:
+          - not_null
+
+      - name: rate_code_id
+        data_type: integer
+        description: "Rate code identifier."
+
+      - name: pu_location_id
+        data_type: integer
+        description: "Pickup location identifier."
+
+      - name: do_location_id
+        data_type: integer
+        description: "Dropoff location identifier."
+
+      - name: pickup_datetime
+        data_type: timestamp
+        description: ""
+        tests:
+          - not_null
+
+      - name: dropoff_datetime
+        data_type: timestamp
+        description: ""
+        tests:
+          - not_null
+
+      - name: store_and_fwd_flag
+        data_type: varchar
+        description: ""
+
+      - name: passenger_count
+        data_type: integer
+        description: ""
+
+      - name: trip_distance
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: fare_amount
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: extra
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: mta_tax
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: tip_amount
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: tolls_amount
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: improvement_surcharge
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: total_amount
+        data_type: decimal(18,3)
+        description: ""
+
+      - name: taxi_type
+        data_type: varchar
+        description: ""
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green']

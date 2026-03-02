@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    database: iceberg
+    schema: nyc_taxi
+    tables:
+      - name: raw_yellow_trips
+        description: "Raw data for yellow taxi trips"
+        loaded_at_field: tpep_pickup_datetime

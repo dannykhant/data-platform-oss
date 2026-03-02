@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: agg_daily_status
+    description: "Aggregated daily metrics for taxi trips, including total revenue, total trips, average passenger count, and average trip distance, grouped by pickup zone, trip date, and taxi type"
+    tests:
+     - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - pu_zone
+          - trip_date
+          - taxi_type
+    columns:
+      - name: pu_zone
+        data_type: varchar
+        description: "Pickup zone for the trips."
+        tests:
+          - not_null
+
+      - name: trip_date
+        data_type: date
+        description: "Date of the trip."
+        tests:
+          - not_null
+
+      - name: taxi_type
+        data_type: varchar
+        description: "Type of taxi (e.g., yellow, green)."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['yellow', 'green']
+
+      - name : total_revenue_daily
+        data_type: decimal(18,3)
+        description: "Total revenue for the day in the specified zone and taxi type."
+        tests:
+          - not_null
+
+      - name: total_trips_daily
+        data_type: integer
+        description: "Total number of trips for the day in the specified zone and taxi type."
+        tests:
+          - not_null
+
+      - name: avg_passenger_count_daily
+        data_type: decimal(18,2)
+        description: "Average number of passengers per trip for the day in the specified zone and taxi type."
+        tests:
+          - not_null
+
+      - name: avg_trip_distance_daily
+        data_type: decimal(18,3)
+        description: "Average trip distance in miles for the day in the specified zone and taxi type."
+        tests:
+          - not_null

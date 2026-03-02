@@ -1,0 +1,7 @@
+dbt-core
+dbt-trino
+fastparquet
+pandas
+pyarrow
+pyiceberg[s3fs,sql-sqlite]
+requests

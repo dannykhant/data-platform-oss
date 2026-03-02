@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: brz_yellow_taxi_trips
+    description: "Bronze layer for yellow taxi trips data, sourced from the raw layer. This model performs basic transformations and type casting to prepare the data for further processing in the silver layer."
+    columns:
+      - name: vendor_id
+        data_type: integer
+        description: "Unique identifier for each vendor."
+        tests:
+          - not_null
+
+      - name: rate_code_id
+        data_type: integer
+        description: ""
+
+      - name: pu_location_id
+        data_type: integer
+        description: ""
+
+      - name: do_location_id
+        data_type: integer
+        description: ""
+
+      - name: pickup_datetime
+        data_type: timestamp
+        description: "The pickup datetime of the trip."
+        tests:
+          - not_null
+
+      - name: dropoff_datetime
+        data_type: timestamp
+        description: "The dropoff datetime of the trip."
+        tests:
+          - not_null
+
+      - name: store_and_fwd_flag
+        data_type: varchar
+        description: "Flag indicating if the trip data was stored and forwarded."
+
+      - name: passenger_count
+        data_type: integer
+        description: "The number of passengers in the trip."
+
+      - name: trip_distance
+        data_type: decimal(18,3)
+        description: "The distance of the trip in miles."
+
+      - name: fare_amount
+        data_type: decimal(18,3)
+        description: "The base fare amount for the trip."
+
+      - name: extra
+        data_type: decimal(18,3)
+        description: "Extra charges applied to the trip."
+
+      - name: mta_tax
+        data_type: decimal(18,3)
+        description: "MTA tax applied to the trip."
+
+      - name: tip_amount
+        data_type: decimal(18,3)
+        description: "The tip amount for the trip."
+
+      - name: tolls_amount
+        data_type: decimal(18,3)
+        description: "The tolls amount for the trip."
+
+      - name: improvement_surcharge
+        data_type: decimal(18,3)
+        description: "The improvement surcharge for the trip."
+
+      - name: total_amount
+        data_type: decimal(18,3)
+        description: "The total amount for the trip."
+
+      - name: payment_type
+        data_type: integer
+        description: "The payment type for the trip."

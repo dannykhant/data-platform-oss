@@ -1,0 +1,12 @@
+dbt_trino:
+  outputs:
+    prod:
+      type: trino
+      method: none
+      user: admin
+      database: iceberg
+      host: trino.data-platform
+      port: 8080
+      schema: nyc_taxi
+      threads: 1
+  target: prod
