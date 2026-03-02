@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: trino-worker
+  namespace: data-platform
+  labels:
+    release: kind-prometheus
+    team: data-platform-team
+spec:
+  selector:
+    matchLabels:
+      app: trino
+      component: worker
+  podMetricsEndpoints:
+  - port: metrics
+    path: /metrics

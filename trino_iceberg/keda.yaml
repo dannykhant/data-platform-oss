@@ -1,0 +1,52 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-scaler-trino-worker
+  namespace: data-platform
+spec:
+  scaleTargetRef:
+    name: trino-worker
+  minReplicaCount: 1
+  maxReplicaCount: 3 # sample max, adjust based on expected load and cluster capacity
+  pollingInterval: 30 # Seconds
+  cooldownPeriod: 600 # Seconds
+  fallback:
+    failureThreshold: 3
+    replicas: 2
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 600
+          policies:
+          - type: Pods
+            value: 1
+            periodSeconds: 300
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+          - type: Pods
+            value: 1
+            periodSeconds: 120
+  triggers:
+  - type: cpu
+    metricType: Utilization
+    metadata:
+      value: '80'  # target CPU utilization percentage
+  - type: prometheus
+    metricType: Value
+    metadata:
+      serverAddress: http://kind-prometheus-server.data-platform.svc.cluster.local:9090
+      metricName: trino_memory_usage_ratio
+      threshold: '0.75'
+      query: |
+        sum(trino_memory_MemoryPool_ReservedBytes{job="podMonitor/data-platform/trino-worker/0"})
+        /
+        sum(trino_memory_MemoryPool_MaxBytes{job="podMonitor/data-platform/trino-worker/0"})
+  - type: prometheus
+    metricType: Value
+    metadata:
+      serverAddress: http://kind-prometheus-server.data-platform.svc.cluster.local:9090
+      threshold: '5'
+      metricName: queued_queries
+      query: sum(trino_execution_QueryManager_QueuedQueries)
