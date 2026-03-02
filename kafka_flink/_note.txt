@@ -1,0 +1,27 @@
+// Kafka
+// Producer
+kubectl -n kafka run kafka-producer -ti \
+    --image=quay.io/strimzi/kafka:0.50.1-kafka-4.1.1 --rm=true \
+    --restart=Never -- bin/kafka-console-producer.sh \
+    --bootstrap-server my-cluster-kafka-bootstrap:9092 --topic my-topic
+
+// Consumer
+kubectl -n kafka run kafka-consumer -ti \
+    --image=quay.io/strimzi/kafka:0.50.1-kafka-4.1.1 --rm=true \
+    --restart=Never -- bin/kafka-console-consumer.sh \
+    --bootstrap-server my-cluster-kafka-bootstrap:9092 --topic my-topic --from-beginning
+
+// Cleaning up
+kubectl -n kafka delete $(kubectl get strimzi -o name -n kafka)
+kubectl delete pvc -l strimzi.io/name=my-cluster-kafka -n kafka
+kubectl -n kafka delete -f strimzi.yaml
+kubectl delete namespace kafka
+
+// Flink
+docker build -t flink-iceberg-sql:v1 .
+kind load docker-image flink-iceberg-sql:v1
+
+kubectl apply -f https://github.com/jetstack/cert-manager/releases/download/v1.18.2/cert-manager.yaml
+
+helm repo add flink-operator-repo https://downloads.apache.org/flink/flink-kubernetes-operator-1.14.0/
+helm install flink-kubernetes-operator flink-operator-repo/flink-kubernetes-operator -n kafka
